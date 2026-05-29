@@ -45,8 +45,9 @@ function createComment(comment) {
 
 function getRelatedPosts(posts, activePost) {
   const otherPosts = posts.filter((item) => item.slug !== activePost.slug);
-  const categoryMatches = otherPosts.filter((item) => item.category === activePost.category);
-  const fallbackPosts = otherPosts.filter((item) => item.category !== activePost.category);
+  const activeCategory = activePost.category || 'Uncategorized';
+  const categoryMatches = otherPosts.filter((item) => (item.category || 'Uncategorized') === activeCategory);
+  const fallbackPosts = otherPosts.filter((item) => (item.category || 'Uncategorized') !== activeCategory);
 
   return [...categoryMatches, ...fallbackPosts].slice(0, 2);
 }

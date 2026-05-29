@@ -1,8 +1,10 @@
 import { notFound } from 'next/navigation';
-import { posts } from '../../../src/data/posts.js';
+import { getBlogBySlug, getBlogs } from '../../../src/data/blogs.js';
 import BlogDetailPage from '../../../src/screens/BlogDetailPage.jsx';
 
-export function generateStaticParams() {
+export async function generateStaticParams() {
+  const posts = await getBlogs();
+
   return posts.map((post) => ({
     slug: post.slug
   }));
@@ -10,7 +12,7 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }) {
   const { slug } = await params;
-  const post = posts.find((item) => item.slug === slug);
+  const post = await getBlogBySlug(slug);
 
   if (!post) {
     return {
@@ -26,7 +28,7 @@ export async function generateMetadata({ params }) {
 
 export default async function Page({ params }) {
   const { slug } = await params;
-  const post = posts.find((item) => item.slug === slug);
+  const [post, posts] = await Promise.all([getBlogBySlug(slug), getBlogs()]);
 
   if (!post) {
     notFound();

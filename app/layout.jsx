@@ -1,7 +1,7 @@
 import '../src/styles.css';
 
 export const metadata = {
-  title: 'Infoloads Tech Blog',
+  title: 'Infoloads Blog',
   description: 'Practical writing about AI coding, developer tools, frontend systems, and modern technology.'
 };
 

@@ -128,7 +128,8 @@ export default function HomePage({ posts }) {
 function useCategories(posts) {
   return useMemo(() => {
     const categoryMap = posts.reduce((currentMap, post) => {
-      currentMap.set(post.category, (currentMap.get(post.category) || 0) + 1);
+      const category = post.category || 'Uncategorized';
+      currentMap.set(category, (currentMap.get(category) || 0) + 1);
       return currentMap;
     }, new Map());
 
@@ -145,7 +146,9 @@ function useFilteredPosts(posts, query) {
     }
 
     return posts.filter((post) =>
-      [post.title, post.excerpt, post.category, post.author].some((value) => value.toLowerCase().includes(searchTerm))
+      [post.title, post.excerpt, post.category, post.author].some((value) =>
+        (value || '').toLowerCase().includes(searchTerm)
+      )
     );
   }, [posts, query]);
 }

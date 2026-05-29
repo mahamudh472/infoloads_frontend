@@ -1,6 +1,9 @@
-import { posts } from '../src/data/posts.js';
 import HomePage from '../src/screens/HomePage.jsx';
 
-export default function Page() {
+import { getBlogs } from '../src/data/blogs.js';
+
+export default async function Page() {
+  const posts = await getBlogs();
+
   return <HomePage posts={posts} />;
 }
