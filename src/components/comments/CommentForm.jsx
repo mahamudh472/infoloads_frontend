@@ -11,18 +11,29 @@ const initialForm = {
 
 export default function CommentForm({ postSlug, onAddComment }) {
   const [form, setForm] = useState(initialForm);
-  const [status, setStatus] = useState('');
+  const [status, setStatus] = useState({ type: '', message: '' });
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   function handleChange(event) {
     const { name, value } = event.target;
     setForm((currentForm) => ({ ...currentForm, [name]: value }));
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    onAddComment(postSlug, form);
-    setForm(initialForm);
-    setStatus('Your comment has been added.');
+    setIsSubmitting(true);
+    setStatus({ type: '', message: '' });
+
+    try {
+      await onAddComment(postSlug, form);
+      setForm(initialForm);
+      setStatus({ type: 'success', message: 'Your comment has been added successfully!' });
+    } catch (error) {
+      console.error('Submit error:', error);
+      setStatus({ type: 'error', message: 'Failed to post comment. Please try again.' });
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
@@ -31,11 +42,12 @@ export default function CommentForm({ postSlug, onAddComment }) {
         <label className="grid gap-2 text-sm font-extrabold text-neutral-900">
           Name
           <input
-            className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-3 font-normal text-neutral-800 outline-none focus:border-teal-800 focus:ring-4 focus:ring-teal-800/15"
+            className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-3 font-normal text-neutral-800 outline-none focus:border-teal-800 focus:ring-4 focus:ring-teal-800/15 disabled:opacity-60"
             name="name"
             value={form.name}
             onChange={handleChange}
             required
+            disabled={isSubmitting}
             placeholder="Your name"
           />
         </label>
@@ -44,12 +56,13 @@ export default function CommentForm({ postSlug, onAddComment }) {
           <span className="relative flex items-center">
             <Mail className="absolute left-3 text-neutral-500" size={16} aria-hidden="true" />
             <input
-              className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-3 pl-9 font-normal text-neutral-800 outline-none focus:border-teal-800 focus:ring-4 focus:ring-teal-800/15"
+              className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-3 pl-9 font-normal text-neutral-800 outline-none focus:border-teal-800 focus:ring-4 focus:ring-teal-800/15 disabled:opacity-60"
               name="email"
               type="email"
               value={form.email}
               onChange={handleChange}
               required
+              disabled={isSubmitting}
               placeholder="you@example.com"
             />
           </span>
@@ -58,22 +71,28 @@ export default function CommentForm({ postSlug, onAddComment }) {
       <label className="grid gap-2 text-sm font-extrabold text-neutral-900">
         Comment
         <textarea
-          className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-3 font-normal text-neutral-800 outline-none focus:border-teal-800 focus:ring-4 focus:ring-teal-800/15"
+          className="w-full rounded-lg border border-stone-300 bg-white px-3.5 py-3 font-normal text-neutral-800 outline-none focus:border-teal-800 focus:ring-4 focus:ring-teal-800/15 disabled:opacity-60"
           name="message"
           value={form.message}
           onChange={handleChange}
           required
           rows="5"
+          disabled={isSubmitting}
           placeholder="Write your thoughts"
         />
       </label>
       <button
-        className="min-h-11 justify-self-start rounded-lg bg-teal-800 px-5 font-extrabold text-white transition hover:bg-teal-900"
+        className="min-h-11 justify-self-start rounded-lg bg-teal-800 px-5 font-extrabold text-white transition hover:bg-teal-900 disabled:bg-stone-400 disabled:cursor-not-allowed"
         type="submit"
+        disabled={isSubmitting}
       >
-        Post comment
+        {isSubmitting ? 'Posting...' : 'Post comment'}
       </button>
-      {status ? <p className="text-neutral-500">{status}</p> : null}
+      {status.message ? (
+        <p className={`text-sm ${status.type === 'error' ? 'text-rose-600' : 'text-emerald-700'}`}>
+          {status.message}
+        </p>
+      ) : null}
     </form>
   );
 }

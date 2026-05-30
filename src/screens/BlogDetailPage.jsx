@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
 import ArticleHeader from '../components/ArticleHeader.jsx';
@@ -8,13 +8,46 @@ import CommentsSection from '../components/comments/CommentsSection.jsx';
 import Layout from '../components/Layout.jsx';
 import MarkdownContent from '../components/MarkdownContent.jsx';
 import RelatedPosts from '../components/RelatedPosts.jsx';
+import { getComments, createComment as apiCreateComment } from '../data/blogs.js';
 
 export default function BlogDetailPage({ post, posts }) {
   const [comments, setComments] = useState([]);
+  const [isLoadingComments, setIsLoadingComments] = useState(true);
+  const [commentsError, setCommentsError] = useState(null);
   const relatedPosts = getRelatedPosts(posts, post);
 
-  function handleAddComment(_slug, comment) {
-    setComments((currentComments) => [createComment(comment), ...currentComments]);
+  useEffect(() => {
+    let active = true;
+    setIsLoadingComments(true);
+    setCommentsError(null);
+
+    getComments(post.slug)
+      .then((data) => {
+        if (active) {
+          setComments(data);
+          setIsLoadingComments(false);
+        }
+      })
+      .catch((error) => {
+        if (active) {
+          console.error('Error fetching comments:', error);
+          setCommentsError('Failed to load comments. Please refresh the page to try again.');
+          setIsLoadingComments(false);
+        }
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [post.slug]);
+
+  async function handleAddComment(slug, comment) {
+    const newComment = await apiCreateComment(slug, {
+      name: comment.name,
+      email: comment.email,
+      content: comment.message
+    });
+    setComments((currentComments) => [newComment, ...currentComments]);
   }
 
   return (
@@ -30,17 +63,15 @@ export default function BlogDetailPage({ post, posts }) {
       </article>
 
       <RelatedPosts posts={relatedPosts} />
-      <CommentsSection postSlug={post.slug} comments={comments} onAddComment={handleAddComment} />
+      <CommentsSection 
+        postSlug={post.slug} 
+        comments={comments} 
+        onAddComment={handleAddComment} 
+        isLoading={isLoadingComments}
+        error={commentsError}
+      />
     </Layout>
   );
-}
-
-function createComment(comment) {
-  return {
-    ...comment,
-    id: crypto.randomUUID(),
-    createdAt: new Date().toLocaleString()
-  };
 }
 
 function getRelatedPosts(posts, activePost) {
